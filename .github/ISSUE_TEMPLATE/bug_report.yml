@@ -1,0 +1,35 @@
+name: Bug report
+description: Report a reproducible defect in PatchScope-RAG
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for documenting the failure clearly.
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the expected and actual behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction steps
+      description: Include the command, task id, and relevant configuration without secrets.
+    validations:
+      required: true
+  - type: input
+    id: project_commit
+    attributes:
+      label: PatchScope-RAG commit SHA
+  - type: input
+    id: target_commit
+    attributes:
+      label: Target repository commit SHA
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      render: shell
