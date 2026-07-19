@@ -122,15 +122,6 @@ python -m pytest
 python -m patchscope_rag hello
 ```
 
-## Documentation
-
-- [Project specification](docs/PROJECT_SPEC.md)
-- [Ten-day roadmap](docs/ROADMAP_10_DAYS.md)
-- [Architecture and data contracts](docs/ARCHITECTURE.md)
-- [Beginner learning guide](docs/BEGINNER_LEARNING_GUIDE.md)
-- [Git and GitHub workflow](docs/GIT_WORKFLOW.md)
-- [Experiment log template](docs/EXPERIMENT_LOG.md)
-
 ## Data and secrets
 
 Do not commit API keys, downloaded repositories, benchmark snapshots, vector indexes, or large generated artifacts. Copy `.env.example` to `.env`; `.env` is ignored by Git.
