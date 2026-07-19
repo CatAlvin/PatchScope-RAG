@@ -1,153 +1,52 @@
 # PatchScope-RAG
 
-**Graph-augmented Retrieval-Augmented Generation for explainable GitHub issue-to-edit localization.**
+A lightweight graph-augmented retrieval experiment for locating code that is
+likely to change in response to a GitHub issue.
 
-> 中文定位：给定一个 GitHub Issue 和修复前的代码仓库，系统返回最可能需要修改的文件、类、函数和测试，并给出可追溯的代码证据与依赖路径。
+## Goal
 
-## Project status
+Given a GitHub issue and the repository snapshot before its fix, rank the files
+and code symbols most likely to require modification.
 
-`Planning / scaffold ready` — this repository intentionally starts small. Dependencies and modules will be added only when the corresponding experiment needs them.
+## Methods
 
-## Why this project
+1. BM25 retrieval
+2. Dense retrieval
+3. Hybrid retrieval with Reciprocal Rank Fusion
+4. Hybrid retrieval with one-hop code graph expansion
 
-A normal document chatbot answers “what does the document say?”. PatchScope-RAG tackles a harder and more measurable question:
+## Evaluation
 
-> Given a bug report or feature request, which code locations are most likely to require changes, and why?
+- File Recall@5
+- File Recall@10
+- Mean Reciprocal Rank
+- Retrieval latency
+- Qualitative success and failure cases
 
-The project compares four retrieval systems under the same context budget:
+## Scope
 
-1. lexical retrieval (BM25);
-2. dense vector retrieval;
-3. hybrid retrieval;
-4. hybrid retrieval plus code-graph expansion.
+- One Python repository
+- Approximately 20 to 30 historical issues
+- AST-based code chunks
+- Local embedding index
+- Lightweight NetworkX code graph
+- DeepSeek used only for evidence-grounded explanation
+- No automatic patch generation
 
-The goal is not to claim that graph retrieval always wins. The goal is to identify **when** graph structure helps, when it adds noise, and how much evidence can be retrieved under a limited token budget.
-
-## Planned output
-
-For an issue, the system will produce a ranked report such as:
-
-```text
-Likely edit locations
-1. src/.../cache.py::invalidate        score: 0.89
-2. src/.../keys.py::build_cache_key    score: 0.81
-3. tests/.../test_cache.py             score: 0.77
-
-Evidence path
-resolve_tenant -> build_cache_key -> invalidate -> test_cache_invalidation
-
-Suggested tests
-- default tenant behavior remains unchanged
-- keys from different tenants are isolated
-```
-
-Every recommendation must include file paths and line ranges from the checked-out repository snapshot.
-
-## Architecture
-
-```text
-GitHub issue / benchmark task
-            |
-            v
-    Query normalization
-            |
-      +-----+------+
-      |            |
-      v            v
-   BM25        Dense vectors
-      |            |
-      +-----+------+
-            v
-       Rank fusion
-            |
-            v
-  Code graph expansion
-  (imports/calls/tests)
-            |
-            v
- Context budget + reranking
-            |
-            v
- DeepSeek grounded analysis
-            |
-            v
- Ranked symbols + citations + graph
-```
-
-## Deliberate scope
-
-### Included
-
-- one main Python repository;
-- 20–50 historical issue/patch tasks;
-- pre-fix repository snapshots;
-- AST-based symbol chunks;
-- BM25, dense and hybrid retrieval;
-- a lightweight repository graph;
-- retrieval evaluation and ablation;
-- DeepSeek-generated evidence-grounded reports;
-- a small Streamlit demo.
-
-### Excluded from the ten-day MVP
-
-- automatic patch generation;
-- multi-agent orchestration;
-- Neo4j or a distributed database cluster;
-- multi-language parsing;
-- full SWE-bench execution;
-- training an embedding model;
-- production authentication and multi-user hosting.
-
-## Quick start
-
-### Windows PowerShell
+## Setup
 
 ```powershell
-py -3 -m venv .venv
+python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-python -m pip install -e ".[dev]"
-python -m pytest
-python -m patchscope_rag hello
+python -m pip install -r requirements.txt
+python -m scripts.step00_check_setup
 ```
 
-### Ubuntu
+## Project layout
+- patchscope/: reusable retrieval logic
+- scripts/: runnable experiment steps
+- data/: small task definitions
+- outputs/: selected metrics and figures
+- workspace/: local repositories and generated indexes
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -e ".[dev]"
-python -m pytest
-python -m patchscope_rag hello
-```
-
-## Documentation
-
-- [Project specification](docs/PROJECT_SPEC.md)
-- [Ten-day roadmap](docs/ROADMAP_10_DAYS.md)
-- [Architecture and data contracts](docs/ARCHITECTURE.md)
-- [Beginner learning guide](docs/BEGINNER_LEARNING_GUIDE.md)
-- [Git and GitHub workflow](docs/GIT_WORKFLOW.md)
-- [Experiment log template](docs/EXPERIMENT_LOG.md)
-
-## Data and secrets
-
-Do not commit API keys, downloaded repositories, benchmark snapshots, vector indexes, or large generated artifacts. Copy `.env.example` to `.env`; `.env` is ignored by Git.
-
-## Evaluation target
-
-The final report will include at least:
-
-- File Recall@5 and Recall@10;
-- Symbol Recall@10;
-- MRR or NDCG@10;
-- retrieval latency;
-- retrieved context size;
-- an error analysis split by single-file and cross-file tasks.
-
-No performance number should appear in this README until it has been reproduced from a saved experiment configuration.
-
-## License
-
-MIT.
+---

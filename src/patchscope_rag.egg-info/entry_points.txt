@@ -1,0 +1,2 @@
+[console_scripts]
+patchscope = patchscope_rag.cli:main
